@@ -43,14 +43,15 @@
     </dl>
 </section>
 {% if can_cancel %}
-<section class="order-card order-receipt" aria-labelledby="cancel-heading">
-    <h2 id="cancel-heading">Cancelar pedido</h2>
-    <p>Ao confirmar, o pedido será cancelado e as peças voltarão ao estoque.</p>
-    <form class="order-actions" method="post" action="{% url 'order_cancel' order.pk %}">
+{# Cancelar é uma ação sem volta: o details pede um segundo clique, sem JavaScript. #}
+<details class="order-cancel">
+    <summary>Cancelar pedido</summary>
+    <p>Dá para cancelar até a loja enviar a peça. As peças voltam ao estoque e a loja é avisada.</p>
+    <form method="post" action="{% url 'order_cancel' order.pk %}">
         {% csrf_token %}
         <button class="button button--danger" type="submit">Confirmar cancelamento</button>
     </form>
-</section>
+</details>
 {% endif %}
 <div class="order-actions">
     <a class="button" href="{% url 'order_list' %}">Ver meus pedidos</a>

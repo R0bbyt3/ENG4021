@@ -79,6 +79,8 @@ retorna 404.
     primeiro envio. Depois que qualquer loja envia, a opção de cancelar some
     da tela e o servidor recusa o cancelamento. O pedido cancelado devolve ao
     estoque as peças ainda cadastradas uma única vez, na mesma transação.
+    Na tela, “Cancelar pedido” fica discreto embaixo do resumo e abre (com
+    `<details>`) o aviso e o botão “Confirmar cancelamento”: são dois cliques.
 - **Aviso ao vendedor:** a compra e o cancelamento criam um aviso no sininho
     de cada vendedor ou marca do pedido (um por pedido, mesmo com várias
     peças), levando para Minhas vendas. O aviso entra na mesma transação: se a

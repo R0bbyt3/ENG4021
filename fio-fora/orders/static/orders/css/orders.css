@@ -154,7 +154,28 @@
 
 .order-receipt {
     max-width: 780px;
+    margin: 0 auto 20px;
+}
+
+/* Cancelar fica discreto, abaixo do resumo; abre para confirmar. */
+.order-cancel {
+    max-width: 780px;
     margin: 0 auto;
+    font-size: 14px;
+}
+
+.order-cancel summary {
+    color: var(--muted);
+    cursor: pointer;
+}
+
+.order-cancel summary:hover {
+    color: var(--ink);
+}
+
+.order-cancel p {
+    margin: 10px 0 12px;
+    color: var(--muted);
 }
 
 .order-actions {

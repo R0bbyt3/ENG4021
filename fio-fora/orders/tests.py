@@ -632,6 +632,11 @@ class OrderCancellationTests(TestCase):
         self.assertEqual(self.product.stock, first_stock)
         self.assertEqual(self.other_product.stock, second_stock)
 
+    def test_cancel_asks_for_a_second_click_and_explains_the_deadline(self):
+        response = self.client.get(self.detail_url)
+        self.assertContains(response, '<summary>Cancelar pedido</summary>', html=True)
+        self.assertContains(response, 'até a loja enviar a peça')
+
     def test_cancellation_restores_every_item_only_once(self):
         self.assertContains(self.client.get(self.detail_url), 'Confirmar cancelamento')
         response = self.client.post(self.cancel_url, follow=True)
