@@ -1,5 +1,4 @@
 {% extends 'products/base.html' %}
-{% load static %}
 
 {% block title %}{{ product.name }} | FioFora{% endblock %}
 
@@ -7,32 +6,56 @@
 <a class="page-back" href="{% url 'home' %}"><i class="bi bi-arrow-left" aria-hidden="true"></i> Voltar para a vitrine</a>
 
 <article class="product-detail">
+    {% comment %}
+    Galeria sem JavaScript: cada foto tem um botão de opção escondido. A miniatura (label) marca
+    a opção e o CSS mostra só a foto marcada. Clicar na foto grande passa para a próxima.
+    {% endcomment %}
     <section class="product-gallery" aria-label="Fotos da peça">
-        {% for image in product.images.all %}
+        {% for image in photos %}
+        <input class="gallery-radio visually-hidden" type="radio" name="photo" id="photo-{{ forloop.counter }}"{% if forloop.first %} checked{% endif %} aria-label="Foto {{ forloop.counter }}">
         <figure class="product-photo{% if image.is_defect %} product-photo--defect{% endif %}">
-            <img src="{{ image.image.url }}" alt="{{ image.alt_text }}">
+            <label for="photo-{% if forloop.last %}1{% else %}{{ forloop.counter|add:1 }}{% endif %}">
+                <img src="{{ image.image.url }}" alt="{{ image.alt_text }}">
+            </label>
             {% if image.is_defect %}<figcaption>Close do defeito</figcaption>{% endif %}
+            {% if photos|length > 1 %}<span class="gallery-count">{{ forloop.counter }}/{{ photos|length }}</span>{% endif %}
         </figure>
         {% empty %}
         <div class="product-photo product-photo--empty">Sem fotos desta peça ainda</div>
         {% endfor %}
+
+        {% if photos|length > 1 %}
+        <div class="gallery-thumbs">
+            {% for image in photos %}
+            <label class="gallery-thumb{% if image.is_defect %} gallery-thumb--defect{% endif %}" for="photo-{{ forloop.counter }}">
+                <img src="{{ image.image.url }}" alt="">
+                {% if image.is_defect %}<span>Defeito</span>{% endif %}
+            </label>
+            {% endfor %}
+        </div>
+        {% endif %}
     </section>
 
     <section class="product-info">
         {% if product.brand %}<p class="eyebrow">{{ product.brand }}</p>{% endif %}
         <h1>{{ product.name }}</h1>
+        {% if rating.count %}
+        <a class="product-rating" href="#reviews-heading"><span class="stars" aria-hidden="true">★</span> <strong>{{ rating.average|floatformat:1 }}</strong> · {{ rating.count }} avaliaç{{ rating.count|pluralize:'ão,ões' }}</a>
+        {% endif %}
+
+        {% include 'products/includes/price.html' %}
+        <p class="payment-info">
+            {% if payment.installments > 1 %}Em até <strong>{{ payment.installments }}x de R$ {{ payment.installment_value|floatformat:2 }}</strong> sem juros{% else %}À vista, sem juros{% endif %},
+            já com o frete fixo de R$ {{ payment.shipping|floatformat:2 }}
+        </p>
 
         {% if product.defeito %}
-        <div class="product-badges">
-            <span class="severity-badge severity-badge--{{ product.severity_band }}">Severidade {{ product.severity|floatformat:2 }} · {{ product.severity_label }}</span>
-            {% if product.defeito.is_repairable %}<span class="repair-badge"><i class="bi bi-check-lg" aria-hidden="true"></i> Reparável</span>{% endif %}
-        </div>
-        {% endif %}
-        <p class="worn-note">{% if product.visible_when_worn %}O defeito aparece quando a peça está sendo usada.{% else %}O defeito não aparece quando a peça está sendo usada.{% endif %}</p>
-
-        <section class="defect-card">
-            <h2>Ficha do defeito</h2>
-            {% if product.defeito %}
+        <section class="defect-card" aria-labelledby="defect-heading">
+            <div class="defect-card-head">
+                <h2 id="defect-heading">Ficha do defeito</h2>
+                <span class="severity-badge severity-badge--{{ product.severity_band }}">{{ product.defect_label }} · nota {{ product.severity|floatformat:2 }}</span>
+                {% if product.defeito.is_repairable %}<span class="repair-badge"><i class="bi bi-check-lg" aria-hidden="true"></i> Reparável</span>{% endif %}
+            </div>
             <dl class="defect-grid">
                 <div><dt>Tipo</dt><dd>{{ product.defeito.get_tipo_display }}</dd></div>
                 <div><dt>Localização</dt><dd>{{ product.defeito.get_localizacao_display }}</dd></div>
@@ -41,23 +64,18 @@
                     {% if product.defect_measure_cm is not None %}<dd class="field-help">{{ product.defect_measure_cm|floatformat:1 }} cm medidos</dd>{% endif %}
                 </div>
             </dl>
-            {% endif %}
-            <p>{{ product.description }}</p>
+            <p class="worn-note">{% if product.visible_when_worn %}O defeito aparece quando a peça está sendo usada.{% else %}O defeito não aparece quando a peça está sendo usada.{% endif %}</p>
+            <a class="explain-link" href="{% url 'discount_simulator' %}?{{ simulator_query }}">Entender o desconto →</a>
         </section>
-
-        {% include 'products/includes/price.html' %}
-        {% include 'cart/includes/payment_info.html' %}
-        {% if product.discount_percent and product.defeito %}<p class="field-help">O desconto é calculado a partir da gravidade do defeito.</p>{% endif %}
-        {% if simulator_query %}
-        <a class="explain-link" href="{% url 'discount_simulator' %}?{{ simulator_query }}">Entender o desconto →</a>
         {% endif %}
 
-        <dl class="product-specs">
-            {% if product.size %}<div><dt>Tamanho</dt><dd>{{ product.size }}</dd></div>{% endif %}
-            {% if product.category %}<div><dt>Categoria</dt><dd>{{ product.category }}</dd></div>{% endif %}
-            {% if product.condition %}<div><dt>Estado</dt><dd>{{ product.condition }}</dd></div>{% endif %}
-            {% if product.measurements %}<div><dt>Medidas</dt><dd>{{ product.measurements }}</dd></div>{% endif %}
-        </dl>
+        {% if product.size or product.stock == 1 %}
+        <p class="product-size">
+            {% if product.size %}Tamanho <strong>{{ product.size }}</strong>{% endif %}
+            {% if product.size and product.stock == 1 %} · {% endif %}
+            {% if product.stock == 1 %}Peça única{% endif %}
+        </p>
+        {% endif %}
 
         <div class="product-actions">
             {% include 'cart/includes/add_button.html' %}
@@ -69,19 +87,50 @@
         {% if profile %}
         <section class="seller-card">
             <p class="eyebrow">Vendido por</p>
-            <strong><a href="{% url 'store_detail' product.seller_id %}">{{ profile.display_name }}</a></strong>
-            {% if profile.location %}<span class="field-help">{{ profile.location }}</span>{% endif %}
+            <p><strong><a href="{% url 'store_detail' product.seller_id %}">{{ profile.display_name }}</a></strong>{% if profile.location %} <span class="field-help">· {{ profile.location }}</span>{% endif %}</p>
             {% if store_rating.count %}
             <p class="seller-rating"><span class="stars" aria-hidden="true">★</span> <strong>{{ store_rating.average|floatformat:1 }}</strong> de 5 na loja · {{ store_rating.count }} avaliaç{{ store_rating.count|pluralize:'ão,ões' }}</p>
             {% else %}
-            <span class="field-help">Loja ainda sem avaliações</span>
+            <p class="field-help">Loja ainda sem avaliações</p>
             {% endif %}
         </section>
         {% endif %}
         {% endwith %}
+
+        {# Detalhes que nem todo mundo lê ficam fechados (details, sem JavaScript), como nas perguntas frequentes. #}
+        <div class="product-sections">
+            <details open>
+                <summary>Descrição e medidas</summary>
+                <p>{{ product.description|linebreaksbr }}</p>
+                <dl class="product-specs">
+                    {% if product.category %}<div><dt>Categoria</dt><dd>{{ product.category }}</dd></div>{% endif %}
+                    {% if product.condition %}<div><dt>Estado</dt><dd>{{ product.condition }}</dd></div>{% endif %}
+                    {% if product.measurements %}<div><dt>Medidas</dt><dd>{{ product.measurements }}</dd></div>{% endif %}
+                </dl>
+            </details>
+            <details>
+                <summary>Política de troca e devolução</summary>
+                {% include 'products/includes/return_policy.html' %}
+            </details>
+        </div>
     </section>
 </article>
 
-{% include 'products/includes/return_policy.html' %}
 {% include 'reviews/includes/product_reviews.html' %}
+
+{% if more_from_store %}
+<section class="more-from-store" aria-labelledby="more-heading">
+    <div class="section-heading">
+        <h2 id="more-heading">Mais de {{ product.seller.profile.display_name }}</h2>
+        <a href="{% url 'store_detail' product.seller_id %}">Ver a loja →</a>
+    </div>
+    <div class="product-grid">
+        {% for product in more_from_store %}
+        <article class="product-card">
+            {% include 'products/includes/card_info.html' with show_favorite=True is_favorite=product.is_favorite %}
+        </article>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
 {% endblock %}

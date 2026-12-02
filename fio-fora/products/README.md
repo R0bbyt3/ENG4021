@@ -18,7 +18,7 @@ termos e privacidade).
 | `/termos/` e `/privacidade/` | Termos de uso e política de privacidade | Todos |
 | `/marcas/` | Aba “Marcas”: quem tem peça na vitrine | Todos |
 | `/marcas/<id>/` | Página pública de uma loja ou marca | Todos |
-| `/produtos/<id>/` | Página da peça, com frete, total com frete e parcelamento | Todos |
+| `/produtos/<id>/` | Página da peça (veja [Página da peça](#página-da-peça)) | Todos |
 | `/simulador/` | Simulador de desconto, com os valores de uma peça em `?tipo=&local=&extensao=&preco=` | Todos |
 | `/minhas-pecas/` | Peças do vendedor logado | Vendedor e marca |
 | `/produtos/novo/` | Cadastrar peça | Vendedor e marca |
@@ -123,7 +123,30 @@ foi tirada.
 
 > **[PRINT]** Formulário de cadastro com os campos de foto da peça e foto do defeito.
 
-> **[PRINT]** Galeria da página da peça, com a foto do defeito em destaque.
+> **[PRINT]** Galeria da página da peça com o close do defeito aberto.
+
+## Página da peça
+
+Segue a ordem de uma loja de roupa: primeiro o que decide a compra, depois os
+detalhes.
+
+1. Galeria à esquerda: uma foto grande e as miniaturas embaixo, com a peça
+    inteira primeiro e o close do defeito marcado. Clicar na miniatura abre a
+    foto; clicar na foto grande passa para a próxima. Não usa JavaScript: cada
+    foto tem um botão de opção escondido e o CSS mostra só a marcada.
+2. Marca, nome e nota da peça (leva às avaliações).
+3. Preço, desconto e uma linha só de parcelamento, já com o frete.
+4. Ficha do defeito: selo da faixa com a nota, tipo, localização, extensão,
+    se aparece vestida e o link “Entender o desconto”.
+5. Tamanho, “Peça única” (estoque 1), carrinho e favoritar.
+6. Quem vende, com a nota da loja.
+7. Descrição e medidas (aberta) e política de troca (fechada), com `<details>`.
+8. Embaixo: avaliações e até 4 peças ativas da mesma loja.
+
+A ordem das fotos muda só na página (`photos` na view). No banco, a foto do
+defeito continua vindo primeiro.
+
+> **[PRINT]** Página da peça no computador, com a galeria e as miniaturas ao lado da coluna de compra.
 
 ## Busca, filtros e ordenação da vitrine
 

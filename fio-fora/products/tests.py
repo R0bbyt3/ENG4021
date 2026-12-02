@@ -299,7 +299,7 @@ class PaginaProdutoTests(TestCase):
 
     def test_mostra_ficha_do_defeito_preco_e_vendedor(self):
         response = self.client.get(self.url)
-        for texto in ['Calça de linho', 'Severidade 2,00 · Moderada', 'Reparável', 'Funcional reparável',
+        for texto in ['Calça de linho', 'Defeito moderado · nota 2,00', 'Reparável', 'Funcional reparável',
                       'Semivisível', 'Média', '4,0 cm medidos', 'O defeito aparece quando',
                       'R$ 200,00', 'R$ 130,00', '35% off', 'Tamanho', '38', 'Ateliê Linha',
                       'Rio de Janeiro, RJ', 'Close do defeito', 'alt="Close da mancha"']:
@@ -322,6 +322,44 @@ class PaginaProdutoTests(TestCase):
         self.peca.save()
         self.assertEqual(self.client.get(self.url).status_code, 404)
         self.assertEqual(self.client.get(reverse('product_detail', args=[9999])).status_code, 404)
+
+    def test_galeria_da_pagina_mostra_a_peca_antes_do_defeito(self):
+        fotos = self.client.get(self.url).context['photos']
+        self.assertEqual([f.alt_text for f in fotos], ['Peça inteira', 'Close da mancha'])
+
+    def test_galeria_tem_uma_miniatura_por_foto_e_a_primeira_aberta(self):
+        response = self.client.get(self.url)
+        self.assertContains(response, '<label class="gallery-thumb', count=2)
+        self.assertContains(response, 'id="photo-1" checked')
+        self.assertNotContains(response, 'id="photo-2" checked')
+        self.assertContains(response, 'gallery-thumb--defect')
+
+    def test_galeria_de_uma_foto_nao_mostra_miniaturas(self):
+        self.peca.images.filter(is_defect=True).delete()
+        self.assertNotContains(self.client.get(self.url), 'gallery-thumbs')
+
+    def test_mostra_peca_unica_e_nota_da_peca_perto_do_titulo(self):
+        response = self.client.get(self.url)
+        self.assertContains(response, 'Peça única')
+        self.assertNotContains(response, 'product-rating')  # sem avaliação, sem nota no topo
+        self.peca.stock = 3
+        self.peca.save()
+        self.assertNotContains(self.client.get(self.url), 'Peça única')
+
+    def test_politica_fica_numa_secao_que_abre_e_fecha(self):
+        response = self.client.get(self.url)
+        self.assertContains(response, '<summary>Política de troca e devolução</summary>', html=True)
+
+    def test_mostra_mais_pecas_ativas_da_mesma_loja(self):
+        outra = criar_peca('Saia da mesma loja', seller=self.vendedor)
+        criar_peca('Blusa pausada', seller=self.vendedor, is_active=False)
+        criar_peca('Peça de outra loja', seller=loja('outra'))
+        response = self.client.get(self.url)
+        self.assertEqual(list(response.context['more_from_store']), [outra])
+        self.assertContains(response, 'Mais de Ateliê Linha')
+
+    def test_loja_sem_outras_pecas_nao_mostra_a_secao(self):
+        self.assertNotContains(self.client.get(self.url), 'Mais de')
 
     def test_visitante_ve_convite_para_entrar(self):
         response = self.client.get(self.url)

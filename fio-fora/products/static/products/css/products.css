@@ -138,31 +138,75 @@
 .category-tab:hover { color: var(--ink); }
 .category-tab.is-active { color: var(--ink); border-bottom-color: var(--green); font-weight: 700; }
 
-/* Página da peça. */
-.product-detail { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 40px; align-items: start; padding-bottom: 60px; }
+/* Página da peça: galeria parada à esquerda e a coluna de compra ao lado. */
+.product-detail { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 48px; align-items: start; padding-bottom: 50px; }
 
-.product-gallery { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-.product-photo { position: relative; margin: 0; overflow: hidden; background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius-medium); }
-.product-photo:first-child { grid-column: 1 / -1; }
+/* Galeria: uma foto grande por vez e as miniaturas embaixo (veja o comentário em detail.html). */
+.product-gallery { position: sticky; top: 20px; display: grid; gap: 12px; }
+.product-photo { position: relative; display: none; margin: 0; overflow: hidden; background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius-medium); }
+.gallery-radio:checked + .product-photo { display: block; }
+.product-photo label { display: block; cursor: pointer; }
 .product-photo img { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; }
 .product-photo--defect { border-color: var(--coral); }
 .product-photo figcaption { position: absolute; left: 10px; bottom: 10px; padding: 4px 10px; color: var(--white); background: var(--coral); border-radius: 30px; font-size: 12px; font-weight: 700; }
-.product-photo--empty { grid-column: 1 / -1; display: grid; place-items: center; aspect-ratio: 4 / 5; color: var(--muted); }
-.product-info h1 { margin: 6px 0 16px; font: 400 clamp(30px, 4vw, 44px)/1.1 Georgia, "Times New Roman", serif; }
-.product-badges { display: flex; flex-wrap: wrap; gap: 8px; }
+.gallery-count { position: absolute; right: 10px; bottom: 10px; padding: 4px 10px; color: var(--white); background: rgba(0, 0, 0, .55); border-radius: 30px; font-size: 12px; }
+.product-photo--empty { display: grid; place-items: center; aspect-ratio: 4 / 5; color: var(--muted); }
+
+.gallery-thumbs { display: grid; grid-template-columns: repeat(auto-fill, minmax(64px, 84px)); gap: 10px; }
+.gallery-thumb { position: relative; overflow: hidden; border: 2px solid transparent; border-radius: var(--radius-small); cursor: pointer; opacity: .65; }
+.gallery-thumb:hover { opacity: 1; }
+.gallery-thumb img { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; }
+.gallery-thumb span { position: absolute; inset: auto 0 0; padding: 2px 0; color: var(--white); background: var(--coral); font-size: 10px; font-weight: 700; text-align: center; }
+/* Miniatura da foto aberta. Uma regra por posição: a peça tem no máximo 7 fotos (6 + defeito). */
+.product-gallery:has(#photo-1:checked) [for="photo-1"].gallery-thumb,
+.product-gallery:has(#photo-2:checked) [for="photo-2"].gallery-thumb,
+.product-gallery:has(#photo-3:checked) [for="photo-3"].gallery-thumb,
+.product-gallery:has(#photo-4:checked) [for="photo-4"].gallery-thumb,
+.product-gallery:has(#photo-5:checked) [for="photo-5"].gallery-thumb,
+.product-gallery:has(#photo-6:checked) [for="photo-6"].gallery-thumb,
+.product-gallery:has(#photo-7:checked) [for="photo-7"].gallery-thumb { border-color: var(--ink); opacity: 1; }
+.gallery-radio:focus-visible + .product-photo { outline: 2px solid var(--green); outline-offset: 2px; }
+
+.product-info { display: grid; gap: 16px; }
+.product-info > * { margin: 0; }
+.product-info > .eyebrow { margin-bottom: -10px; }
+.product-info h1 { font: 400 clamp(30px, 4vw, 42px)/1.1 Georgia, "Times New Roman", serif; }
+.product-rating { color: var(--muted); font-size: 14px; text-decoration: none; }
+.product-rating:hover { color: var(--ink); }
+.product-info .price-row .price { font-size: 26px; }
+.product-info .payment-info { margin-top: -10px; }
+
 .repair-badge { display: inline-flex; align-items: center; gap: 4px; padding: 6px 10px; color: var(--green); border: 1px solid #c5d1bb; border-radius: 30px; font-size: 13px; }
+.defect-card { display: grid; gap: 14px; padding: 18px 20px; background: var(--white); border: 1px solid var(--line); border-radius: var(--radius-medium); }
+.defect-card-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.defect-card h2 { margin: 0 8px 0 0; font-size: 16px; }
+.defect-card .worn-note, .defect-card .explain-link { margin: 0; }
 .worn-note { color: var(--muted); font-size: 14px; }
-.defect-card { margin: 22px 0; padding: 20px; background: var(--white); border: 1px solid var(--line); border-radius: var(--radius-medium); }
-.defect-card h2 { margin: 0 0 14px; font-size: 16px; }
-.defect-card > p { margin-bottom: 0; color: var(--muted); }
-.defect-grid, .product-specs { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 14px; margin: 0; }
+.defect-grid, .product-specs { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 14px; margin: 0; }
 .defect-grid dt, .product-specs dt { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .08em; }
 .defect-grid dd, .product-specs dd { margin: 4px 0 0; font-weight: 700; }
-.product-specs { margin: 22px 0; }
+
+.product-size { color: var(--muted); }
+.product-size strong { color: var(--ink); }
 .product-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 18px; }
-.product-actions form { margin: 0; }
-.seller-card { display: grid; gap: 4px; margin-top: 26px; padding: 18px 20px; border: 1px solid var(--line); border-radius: var(--radius-medium); }
-.seller-card .eyebrow { margin: 0; }
+.product-actions form, .product-actions p { margin: 0; }
+.product-actions .button { padding-inline: 34px; }
+
+.seller-card { display: grid; gap: 2px; padding: 14px 18px; border: 1px solid var(--line); border-radius: var(--radius-medium); }
+.seller-card p { margin: 0; }
+
+/* Descrição e política abrem e fecham (details), no mesmo estilo das perguntas frequentes. */
+.product-sections details { border-top: 1px solid var(--line); }
+.product-sections details:last-child { border-bottom: 1px solid var(--line); }
+.product-sections summary { padding: 14px 0; font-weight: 700; cursor: pointer; }
+.product-sections details > p { margin: 0 0 14px; color: var(--muted); line-height: 1.6; }
+.product-sections .product-specs { margin-bottom: 16px; }
+.product-sections .return-policy { padding-bottom: 16px; font-size: 14px; }
+.product-sections .return-policy > p:first-child { margin-top: 0; color: var(--muted); }
+
+.more-from-store { margin-top: 40px; padding-top: 28px; border-top: 1px solid var(--line); }
+.more-from-store h2 { color: var(--green); font: 400 28px/1.2 Georgia, serif; }
+.more-from-store .section-heading a { color: var(--green); font-weight: 700; }
 
 /* Aba “Marcas” e página pública de uma loja. */
 .store-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 20px; }
@@ -174,6 +218,7 @@
 
 @media (max-width: 760px) {
     .product-detail { grid-template-columns: 1fr; gap: 24px; }
+    .product-gallery { position: static; }
 }
 
 /* Busca, filtros e ordenação compartilham um formulário por GET. */
@@ -187,8 +232,7 @@
 .catalog-clear a { color: var(--ink); font-weight: 700; text-decoration: none; }
 .catalog-clear a:hover { color: var(--coral); }
 
-/* Sobre e política do protótipo. */
-.return-policy { margin-bottom: 36px; }
+/* Política de troca (dentro da página da peça). */
 .return-policy h3 { margin: 22px 0 8px; color: var(--ink); font-size: 16px; }
 .return-policy ul, .return-policy ol { margin: 0; padding-left: 20px; color: var(--muted); line-height: 1.6; }
 .return-policy li + li { margin-top: 6px; }

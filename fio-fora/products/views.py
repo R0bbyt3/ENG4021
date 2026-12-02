@@ -211,8 +211,16 @@ def product_detail(request, product_id):
                 .select_related('defeito', 'category', 'seller__profile').prefetch_related('images'))
     product = get_object_or_404(mark_favorites(products, request.user), id=product_id)
     reviews = product_reviews(product)
+    # Outras peças da mesma loja, como numa loja de verdade: ajudam a continuar comprando.
+    more_from_store = []
+    if product.seller_id:
+        more_from_store = (mark_favorites(products.filter(seller_id=product.seller_id), request.user)
+                           .exclude(pk=product.pk).order_by('-created_at', '-pk')[:4])
     return render(request, 'products/detail.html', {
         'product': product,
+        # Na página, a peça inteira vem antes do close do defeito: quem chega quer ver a peça primeiro.
+        'photos': sorted(product.images.all(), key=lambda image: image.is_defect),
+        'more_from_store': more_from_store,
         'payment': purchase_summary(product.price),
         'rating': rating_summary(reviews),
         'reviews': reviews[:10],  # só as mais recentes

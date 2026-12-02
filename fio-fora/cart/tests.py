@@ -263,6 +263,6 @@ class ShippingAndInstallmentsTests(CartTestCase):
 
     def test_product_page_shows_shipping_and_installments(self):
         response = self.client.get(reverse('product_detail', args=[self.shirt.pk]))
-        self.assertContains(response, 'Frete fixo de')
+        self.assertContains(response, 'frete fixo de')
         self.assertContains(response, 'R$ 19,90')
         self.assertContains(response, '3x de R$ 34,97')
