@@ -11,8 +11,8 @@
             <a href="{% url 'discount_simulator' %}"{% if current == 'discount_simulator' %} aria-current="page"{% endif %}>Simulador</a>
             <a href="{% url 'about' %}"{% if current == 'about' %} aria-current="page"{% endif %}>Sobre</a>
             {% if is_seller %}
-            <a href="{% url 'my_products' %}"{% if current == 'my_products' %} aria-current="page"{% endif %}>Minhas peças</a>
-            <a href="{% url 'sales_list' %}"{% if current == 'sales_list' %} aria-current="page"{% endif %}>Minhas vendas</a>
+            <a href="{% url 'my_products' %}"{% if current == 'my_products' %} aria-current="page"{% endif %}>Peças</a>
+            <a href="{% url 'sales_list' %}"{% if current == 'sales_list' %} aria-current="page"{% endif %}>Vendas</a>
             {% endif %}
         </nav>
 

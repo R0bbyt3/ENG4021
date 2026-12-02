@@ -185,7 +185,7 @@ Todas levam de volta à vitrine.
 
 > **[PRINT]** Página 404 aberta com `DEBUG = False` (e `ALLOWED_HOSTS = ['*']`).
 
-> **[PRINT]** Cabeçalho do site logado como vendedor, mostrando os links "Minhas peças", "Minhas vendas" e "Cadastrar peça" (sem Carrinho e Favoritos).
+> **[PRINT]** Cabeçalho do site logado como vendedor, mostrando os links "Peças", "Vendas" e "Cadastrar peça" (sem Carrinho e Favoritos).
 
 ---
 
